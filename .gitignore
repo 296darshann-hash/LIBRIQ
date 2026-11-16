@@ -1,0 +1,4 @@
+preview-*.png
+node_modules/
+*.tgz
+*.tar.gz

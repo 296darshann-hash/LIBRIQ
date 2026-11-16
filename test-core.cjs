@@ -1,0 +1,34 @@
+const assert = require('node:assert/strict');
+const L = require('./dist/core.js');
+const s = L.seed();
+assert.equal(L.available(s,3),0);
+assert.equal(L.borrow(s,3).ok,false,'last damaged copy must never issue');
+assert.equal(L.reserve(s,3).ok,true);
+assert.equal(L.reserve(s,3).ok,false,'duplicate reservation rejected');
+s.books.find(b=>b.id===3).copies++;
+assert.equal(L.borrow(s,3).ok,true,'restock makes first reservation eligible');
+assert.equal(s.reservations.some(r=>r.bookId===3),false);
+assert.equal(L.borrow(s,3).ok,false,'duplicate loan rejected');
+assert.equal(L.borrow(s,10).ok,false,'queue priority must protect earlier borrower');
+assert.equal(L.reserve(s,10).ok,true);
+s.active=false;
+assert.equal(L.borrow(s,4).ok,false);
+s.active=true;
+s.loans[0].due=Date.now()-L.day;
+assert.equal(L.borrow(s,4).ok,false,'overdue loan blocks issue');
+s.loans[0].due=Date.now()+L.day;
+assert.equal(L.borrow(s,4).ok,true);
+assert.equal(L.borrow(s,5).ok,false,'four book limit enforced');
+assert.equal(L.combinations(8,3),56);
+assert.equal(L.combinations(3,5),0);
+assert.equal(L.combinations(8,0),1);
+const blocked=L.floorObstacles();
+for(const x of [3,7,12,16])for(const z of [3,9]){
+ const p=L.pathfind([10,16],[x-1,z+1],blocked);
+ assert(p.length>0);assert.deepEqual(p[0],[10,16]);assert.deepEqual(p.at(-1),[x-1,z+1]);
+ p.forEach((v,i)=>{assert(!blocked.has(v.join(',')));if(i)assert.equal(Math.abs(v[0]-p[i-1][0])+Math.abs(v[1]-p[i-1][1]),1)});
+}
+assert.deepEqual(L.pathfind([0,0],[2,2],new Set(['1,0','0,1']),3,3),[]);
+assert(L.optimize(.15,40).at(-1).loss<1e-8);
+assert(L.optimize(.6,20).at(-1).loss>L.optimize(.6,20)[0].loss);
+console.log('PASS: damaged stock, restock, reservations, duplicate loans, membership, overdue, limits, combinations, 8 collision-free routes, unreachable path, optimization.');
