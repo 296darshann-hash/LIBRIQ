@@ -31,3 +31,5 @@ body.login-page main{max-width:none;min-height:100vh;padding:0}
 .session-role{font-size:12px;font-weight:650;color:var(--green)}
 @media(max-width:900px){.login-story{padding:40px 30px}.login-story h1{font-size:42px}.login-side{padding:65px 28px 40px}}
 @media(max-width:650px){.login-layout{grid-template-columns:1fr}.login-story{padding:26px 24px 29px;display:block}.login-brand{font-size:27px}.login-story h1{font-size:33px;margin:25px 0 13px}.login-story p{font-size:15px}.login-art,.login-story small{display:none}.login-side{padding:68px 24px 38px;align-items:flex-start}.login-card h2{font-size:31px}.login-theme{top:18px;right:24px}.login-intro{margin-bottom:22px}.login-portals{margin-bottom:22px}.session-role{font-size:11px}}
+
+.side-profile > div{min-width:0;overflow-wrap:anywhere}.page-head h1{overflow-wrap:anywhere}
